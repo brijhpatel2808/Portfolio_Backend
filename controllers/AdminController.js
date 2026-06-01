@@ -73,9 +73,10 @@ export const adminLogin = async (req, res) => {
 
     res.cookie('token', token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'Strict',
-      maxAge: 7 * 24 * 60 * 60 * 1000,
+      secure: true, // ✅ because your site is HTTPS
+      sameSite: 'none', // ✅ required for cross-domain cookies
+      path: '/', // ensure cookie applies to all routes
+      maxAge: 12 * 60 * 60 * 1000, // 12 hours
     });
 
     return res.status(200).json({
@@ -97,8 +98,8 @@ export const adminLogout = async (req, res) => {
     // Clear the authentication cookie
     res.clearCookie('token', {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
+      secure: true,
+      sameSite: "lax",
     });
 
     return res.status(200).json({
