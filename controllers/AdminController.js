@@ -99,7 +99,7 @@ export const adminLogout = async (req, res) => {
     res.clearCookie('token', {
       httpOnly: true,
       secure: true,
-      sameSite: "lax",
+      sameSite: 'lax',
     });
 
     return res.status(200).json({
@@ -117,10 +117,7 @@ export const adminLogout = async (req, res) => {
 // GET ALL POSTS
 export const getAllPosts = async (req, res) => {
   try {
-    const posts = await BlogPost.find()
-      .select('-content')
-      .sort({ createdAt: -1 })
-      .lean();
+    const posts = await BlogPost.find().sort({ createdAt: -1 }).lean();
 
     res.json({ posts });
   } catch {
@@ -131,7 +128,7 @@ export const getAllPosts = async (req, res) => {
 // CREATE POST
 export const createPost = async (req, res) => {
   try {
-    const { title, slug, excerpt, content, coverImage, tags, published } =
+    let { title, slug, excerpt, content, coverImage, tags, published } =
       req.body;
 
     if (!title || !excerpt || !content) {
@@ -139,6 +136,9 @@ export const createPost = async (req, res) => {
         error: 'title, excerpt, and content are required.',
       });
     }
+
+    // Convert escaped newlines to real line breaks
+    content = content.replace(/\\n/g, '\n').trim();
 
     const post = await BlogPost.create({
       title,
@@ -253,24 +253,6 @@ export const togglePublish = async (req, res) => {
     });
   }
 };
-
-// GET PENDING COMMENTS
-// export const getPendingComments = async (req, res) => {
-//   try {
-//     const comments = await Comment.find({
-//       approved: false,
-//     })
-//       .populate('postId', 'title slug')
-//       .sort({ createdAt: -1 })
-//       .lean();
-
-//     res.json({ comments });
-//   } catch {
-//     res.status(500).json({
-//       error: 'Failed to fetch comments.',
-//     });
-//   }
-// };
 
 // GET PENDING COMMENTS
 export const getPendingComments = async (req, res) => {
