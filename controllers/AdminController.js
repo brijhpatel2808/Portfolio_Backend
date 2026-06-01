@@ -171,21 +171,34 @@ export const createPost = async (req, res) => {
 // UPDATE POST
 export const updatePost = async (req, res) => {
   try {
-    const { title, slug, excerpt, content, coverImage, tags, published } =
-      req.body;
+    const {
+      title,
+      slug,
+      excerpt,
+      content,
+      coverImage,
+      tags,
+      published,
+    } = req.body;
 
     const post = await BlogPost.findById(req.params.id);
 
     if (!post) {
       return res.status(404).json({
-        error: 'Post not found.',
+        error: "Post not found.",
       });
     }
 
     if (title) post.title = title;
     if (slug) post.slug = slug;
     if (excerpt) post.excerpt = excerpt;
-    if (content) post.content = content;
+
+    if (content) {
+      post.content = content
+        .replace(/\\n/g, "\n")
+        .trim();
+    }
+
     if (coverImage !== undefined) post.coverImage = coverImage;
     if (Array.isArray(tags)) post.tags = tags;
     if (published !== undefined) post.published = published;
@@ -193,12 +206,14 @@ export const updatePost = async (req, res) => {
     await post.save();
 
     res.json({
-      message: 'Post updated.',
+      message: "Post updated.",
       post,
     });
-  } catch {
+  } catch (err) {
+    console.error(err);
+
     res.status(500).json({
-      error: 'Failed to update post.',
+      error: "Failed to update post.",
     });
   }
 };
