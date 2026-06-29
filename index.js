@@ -37,7 +37,7 @@ app.use((req, res, next) => {
 // CORS
 app.use(
   cors({
-    origin: ['https://www.brijpatel.me'],
+    origin: ['https://www.brijpatel.me','https://main.dfuskxwe3zphu.amplifyapp.com'],
     credentials: true,
   })
 );
