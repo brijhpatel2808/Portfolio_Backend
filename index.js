@@ -12,18 +12,6 @@ dotenv.config();
 
 const app = express();
 
-app.set('trust proxy', true);
-
-app.use((req, res, next) => {
-  if (!req.secure) {
-    return res.status(403).json({
-      success: false,
-      message: 'HTTPS Required',
-    });
-  }
-  next();
-});
-
 // SECURITY
 app.use(helmet());
 
@@ -37,7 +25,7 @@ app.use((req, res, next) => {
 // CORS
 app.use(
   cors({
-    origin: ['https://www.brijpatel.me','https://main.dfuskxwe3zphu.amplifyapp.com'],
+    origin: ['https://brijpatel.vercel.app'],
     credentials: true,
   })
 );
@@ -48,7 +36,18 @@ app.use(express.urlencoded({ extended: true }));
 
 // HOME ROUTE
 app.get('/', (req, res) => {
-  res.send('🌐 Brij Patel — API Server running.');
+  res.status(200).json({
+    status: "ok",
+    message: "🌐 API Server running...."
+  });
+});
+
+//HEALTH ROUTE
+app.get("/health", (req, res) => {
+  res.status(200).json({
+    status: "ok",
+    message: "Backend is running"
+  });
 });
 
 // ROUTES
